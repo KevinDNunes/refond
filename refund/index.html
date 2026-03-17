@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' fill='%231f8459'>💰</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bibliotecas para geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <title>Reembolsys - Prestação de Contas</title>
+  </head>
+
+  <body>
+    <main>
+      <div class="advance-card">
+        <div class="advance-header">
+          <h3>💰 Valor liberado</h3>
+          <p>Informe o valor adiantado pelo financeiro</p>
+        </div>
+        <div class="advance-input-group">
+          <input
+            type="text"
+            id="advanceAmount"
+            placeholder="R$ 0,00"
+            value="1.000,00"
+          />
+          <button type="button" id="setAdvanceBtn" class="advance-btn">Definir</button>
+        </div>
+      </div>
+
+      <section>
+        <form>
+          <h1>Adicionar gasto</h1>
+          <p>
+            Informe os gastos realizados para prestação de contas.
+          </p>
+
+          <fieldset>
+            <legend>Descrição do gasto</legend>
+            <input type="text" id="expense" name="expense" placeholder="Ex: Pedágio, combustível..." required />
+          </fieldset>
+
+          <div class="inputs-row">
+            <fieldset>
+              <legend>Categoria</legend>
+              <select id="category" name="category" required>
+                <option value="" disabled selected hidden>Selecione</option>
+                <option value="food">Alimentação</option>
+                <option value="accommodation">Hospedagem</option>
+                <option value="fuel">Combustível</option>
+                <option value="toll">Pedágio</option>
+                <option value="transport">Transporte</option>
+                <option value="others">Outros</option>
+              </select>
+            </fieldset>
+
+            <fieldset>
+              <legend>Valor gasto</legend>
+              <input
+                type="text"
+                name="amount"
+                id="amount"
+                placeholder="R$ 0,00"
+                required
+              />
+            </fieldset>
+          </div>
+
+          <!-- Campo de data do gasto -->
+          <fieldset>
+            <legend>Data do gasto</legend>
+            <input
+              type="date"
+              name="expenseDate"
+              id="expenseDate"
+              required
+            />
+          </fieldset>
+
+          <!-- Campo de upload de imagem para o gasto específico -->
+          <fieldset class="upload-field">
+            <legend>Comprovante deste gasto</legend>
+            <div class="upload-container">
+              <input 
+                type="file" 
+                id="receipt" 
+                name="receipt" 
+                accept="image/*"
+                class="file-input"
+              />
+              <label for="receipt" class="upload-label">
+                <img src="./img/upload-icon.svg" alt="Upload" class="upload-icon" />
+                <span>Clique para selecionar uma imagem</span>
+              </label>
+              <div id="image-preview" class="image-preview hidden">
+                <img src="" alt="Preview" class="preview-img" />
+                <button type="button" class="remove-image" onclick="clearImagePreview()">×</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <button type="submit">Adicionar gasto</button>
+        </form>
+
+        <aside>
+          <header>
+            <p>
+              Meus gastos <i>&bullet;</i>
+              <span>0 gasto</span>
+            </p>
+            <div class="balance-info">
+              <div class="balance-item">
+                <small>Liberado:</small>
+                <strong id="advanceDisplay">R$ 1.000,00</strong>
+              </div>
+              <div class="balance-item">
+                <small>Gasto:</small>
+                <strong id="totalSpent">R$ 0,00</strong>
+              </div>
+              <div class="balance-item highlight" id="balanceItem">
+                <small>Saldo:</small>
+                <strong id="balance">R$ 1.000,00</strong>
+              </div>
+            </div>
+          </header>
+
+          <ul>
+            <!-- Exemplo da estrutura HTML de um item de gasto. 
+            <li class="expense">
+              <img src="./img/food.svg" alt="Ícone" />
+              <div class="expense-info">
+                <strong>Almoço</strong>
+                <span>Alimentação • 15/03/2026</span>
+              </div>
+              <span class="expense-amount"><small>R$</small>42,50</span>
+              <div class="actions-container">
+                <img src="./img/attachment.svg" alt="anexo" class="receipt-indicator" />
+                <span class="remove-fallback">❌</span>
+              </div>
+            </li> 
+            -->
+          </ul>
+
+          <!-- NOVA SEÇÃO: Comprovantes gerais (não vinculados a gastos específicos) -->
+          <div class="general-receipts-section">
+            <div class="section-header">
+              <h3>📎 Comprovantes gerais</h3>
+              <p>Adicione comprovantes que não estão vinculados a um gasto específico</p>
+            </div>
+            
+            <div class="general-upload-container">
+              <input 
+                type="file" 
+                id="generalReceipts" 
+                name="generalReceipts" 
+                accept="image/*"
+                multiple
+                class="file-input"
+              />
+              <label for="generalReceipts" class="upload-label general-upload-label">
+                <img src="./img/upload-icon.svg" alt="Upload" class="upload-icon" />
+                <span>Clique para selecionar múltiplos comprovantes</span>
+              </label>
+              
+              <!-- Previews dos comprovantes gerais -->
+              <div id="general-previews" class="general-previews">
+                <!-- Os previews serão inseridos aqui -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão para gerar PDF de prestação de contas -->
+          <div class="pdf-actions">
+            <button type="button" id="generatePDF" class="pdf-button">
+              <img src="./img/pdf-icon.svg" alt="PDF" class="pdf-icon" />
+              Gerar Prestação de Contas
+            </button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Gerando prestação de contas...</div>
+    </div>
+
+    <!-- Modal para visualizar imagem -->
+    <div class="modal" id="imageModal">
+      <span class="close-modal">&times;</span>
+      <div class="modal-content">
+        <img src="" alt="Comprovante" class="modal-image" />
+      </div>
+    </div>
+
+    <script src="/scripts.js"></script>
+  </body>
+</html>
